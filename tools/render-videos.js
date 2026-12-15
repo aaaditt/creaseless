@@ -23,8 +23,9 @@ const S = require('../mockup/scene.js');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'videos');
 const W = 1920, H = 1080, FPS = 30;
-const FONT = 'Inter';
-const BG = '#0E0E11', FG = '#F4F4F6', FG2 = '#A3A3AD', GOOD = '#22C55E', BAD = '#F04B4F', ACC = '#5B8CFF', PINK = '#E0218A';
+const FONT = 'Inter', DISPLAY = 'Inter Display', MONO = 'DejaVu Sans Mono';
+// Light theme in the spirit of Apple's product pages: near-white ground, near-black text, one blue.
+const BG = '#FBFBFD', FG = '#1D1D1F', FG2 = '#6E6E73', FG3 = '#86868B', LINE = '#D2D2D7', ACC = '#0071E3', GOOD = ACC, BAD = FG3;
 
 // ---------- helpers ----------
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -35,7 +36,7 @@ const r3 = v => Math.round(v * 1000) / 1000;
 function appear(t, at, d = 0.5) { return r3(ease((t - at) / d)); }
 
 function txt(x, y, s, size, fill, o = {}) {
-  return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" font-weight="${o.weight || 400}" fill="${fill}"${o.anchor ? ` text-anchor="${o.anchor}"` : ''}${o.opacity !== undefined ? ` opacity="${o.opacity}"` : ''}${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${esc(s)}</text>`;
+  return `<text x="${x}" y="${y}" font-family="${o.family || FONT}" font-size="${size}" font-weight="${o.weight || 400}" fill="${fill}"${o.anchor ? ` text-anchor="${o.anchor}"` : ''}${o.opacity !== undefined ? ` opacity="${o.opacity}"` : ''}${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${esc(s)}</text>`;
 }
 function wrap(s, maxW, size) {
   const per = Math.floor(maxW / (size * 0.53)); const lines = []; let cur = '';
@@ -54,26 +55,25 @@ function fadeG(inner, op, dy = 0) {
 // place a rendered device scene into the box (x, y, w, h)
 function device(opts, x, y, w, h) {
   const r = S.renderScene(Object.assign({ width: 1000 }, opts));
-  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${r.viewBox.join(' ')}" preserveAspectRatio="xMidYMid meet">${r.inner}</svg>`;
+  return `<g filter="url(#devshadow)"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${r.viewBox.join(' ')}" preserveAspectRatio="xMidYMid meet">${r.inner}</svg></g>`;
 }
 function badge(cx, y, label, color) {
-  const w = label.length * 13 + 40;
-  return `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="40" rx="20" fill="${color}"/>` + txt(cx, y + 27, label, 22, '#fff', { anchor: 'middle', weight: 700 });
+  return txt(cx, y + 28, label, 26, color, { anchor: 'middle', weight: 600, ls: -0.2 });
 }
 function caption(s, op = 1) {
   const lines = wrap(s, 1560, 36);
   const y0 = H - 46 - (lines.length - 1) * 46;
-  return `<g opacity="${op}">` + lines.map((l, i) => txt(W / 2, y0 + i * 46, l, 36, FG, { anchor: 'middle', weight: 500 })).join('') + '</g>';
+  return `<g opacity="${op}">` + lines.map((l, i) => txt(W / 2, y0 + i * 46, l, 34, FG, { anchor: 'middle', weight: 500, ls: -0.2 })).join('') + '</g>';
 }
-function sourceLine(s, op = 1) { return txt(W - 40, 40, s, 20, FG2, { anchor: 'end', opacity: op }); }
-function watermark() { return txt(40, 44, 'Creaseless', 22, FG2, { weight: 700 }) + txt(40, H - 20, 'Concept mock-up · not affiliated with Apple', 16, '#6B6B75'); }
+function sourceLine(s, op = 1) { return txt(W - 48, 52, s, 18, FG3, { anchor: 'end', opacity: op }); }
+function watermark() { return txt(48, 52, 'Creaseless', 20, FG, { weight: 600, family: DISPLAY, ls: -0.2 }) + txt(48, H - 24, 'Concept mock-up. Not affiliated with Apple.', 15, FG3); }
 
 // compare two device states side by side with badges
 function compare(t, a, b, o = {}) {
   const top = o.top || 90, boxH = o.boxH || 820, gap = 40, boxW = (W - 120 - gap) / 2;
   let s = '';
-  s += fadeG(badge(60 + boxW / 2, top, o.leftLabel || 'Before: not adapted', BAD) + device(a, 60, top + 50, boxW, boxH), appear(t, 0.1), 20);
-  s += fadeG(badge(60 + boxW * 1.5 + gap, top, o.rightLabel || 'After: adapted', o.rightColor || GOOD) + device(b, 60 + boxW + gap, top + 50, boxW, boxH), appear(t, o.afterAt || 0.6), 20);
+  s += fadeG(badge(60 + boxW / 2, top, o.leftLabel || 'Not adapted', BAD) + device(a, 60, top + 50, boxW, boxH), appear(t, 0.1), 20);
+  s += fadeG(badge(60 + boxW * 1.5 + gap, top, o.rightLabel || 'Adapted', o.rightColor || GOOD) + device(b, 60 + boxW + gap, top + 50, boxW, boxH), appear(t, o.afterAt || 0.6), 20);
   return s;
 }
 function foldWave(t, start, period = 3) {
@@ -96,21 +96,24 @@ function lintLines() {
 }
 
 function terminal(t, lines, title) {
-  const x = 140, y = 120, w = W - 280, h = 760;
-  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#16161B" stroke="#2A2A33" stroke-width="2"/>`;
-  s += `<circle cx="${x + 30}" cy="${y + 28}" r="8" fill="#F04B4F"/><circle cx="${x + 56}" cy="${y + 28}" r="8" fill="#F5B83D"/><circle cx="${x + 82}" cy="${y + 28}" r="8" fill="#22C55E"/>`;
-  s += txt(x + w / 2, y + 35, title, 20, FG2, { anchor: 'middle' });
-  const cmd = '> python tools/duo_lint.py swift/Before';
+  const x = 160, y = 130, w = W - 320, h = 740;
+  let s = `<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation="22"/></filter></defs>`;
+  s += `<rect x="${x + 10}" y="${y + 24}" width="${w - 20}" height="${h - 10}" rx="16" fill="#000" opacity="0.10" filter="url(#sh)"/>`;
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#FFFFFF" stroke="${LINE}" stroke-width="1.5"/>`;
+  s += `<path d="M${x} ${y + 52} H${x + w}" stroke="${LINE}" stroke-width="1.5"/>`;
+  s += `<circle cx="${x + 26}" cy="${y + 26}" r="7.5" fill="#FF5F57"/><circle cx="${x + 50}" cy="${y + 26}" r="7.5" fill="#FEBC2E"/><circle cx="${x + 74}" cy="${y + 26}" r="7.5" fill="#28C840"/>`;
+  s += txt(x + w / 2, y + 33, title, 18, FG2, { anchor: 'middle', weight: 500 });
+  const cmd = '% python tools/duo_lint.py swift/Before';
   const typed = Math.floor(clamp((t - 0.3) / 1.2) * cmd.length);
-  s += txt(x + 36, y + 100, cmd.slice(0, typed), 26, FG, { weight: 500 });
+  s += txt(x + 36, y + 110, cmd.slice(0, typed), 22, FG, { family: MONO });
   lines.forEach((l, i) => {
     const op = appear(t, 1.8 + i * 0.25, 0.3);
     if (op <= 0) return;
     let col = FG2;
-    if (/ error /.test(l)) col = '#FF7A7D'; else if (/ warning /.test(l)) col = '#F5C15D'; else if (/errors,/.test(l)) col = FG;
+    if (/ error /.test(l)) col = '#D70015'; else if (/ warning /.test(l)) col = '#B25000'; else if (/errors,/.test(l)) col = FG;
     const short = l.replace('swift/Before/LegacyInboxView.swift', 'LegacyInboxView.swift');
-    const shown = short.length > 112 ? short.slice(0, 111) + '…' : short;
-    s += txt(x + 36, y + 160 + i * 46, shown, 21, col, { opacity: op });
+    const shown = short.length > 104 ? short.slice(0, 103) + '…' : short;
+    s += txt(x + 36, y + 170 + i * 44, shown, 18.5, col, { opacity: op, family: MONO });
   });
   return s;
 }
@@ -119,9 +122,9 @@ function demoSegments() {
   const L = lintLines();
   return [
     { dur: 4.5, cap: '', draw: t => fadeG(
-        txt(W / 2, 430, 'Creaseless', 110, FG, { anchor: 'middle', weight: 800, ls: -2 }) +
-        txt(W / 2, 520, 'How apps could adapt to the iPhone Duo’s two displays and its fold', 40, FG2, { anchor: 'middle' }) +
-        txt(W / 2, 600, 'Concept demo · four made-up apps · built on Windows, without a Mac', 26, '#7C7C86', { anchor: 'middle' }), appear(t, 0.1, 0.8), 30) },
+        txt(W / 2, 430, 'Creaseless', 110, FG, { anchor: 'middle', weight: 600, family: DISPLAY, ls: -2 }) +
+        txt(W / 2, 520, 'How apps could adapt to the iPhone Duo’s two displays and its fold', 40, FG2, { anchor: 'middle', weight: 500, family: DISPLAY, ls: -0.5 }) +
+        txt(W / 2, 600, 'A concept demo with four made-up apps, built on Windows', 26, FG3, { anchor: 'middle' }), appear(t, 0.1, 0.8), 30) },
 
     { dur: 7, cap: 'Closed. Not adapted: the app keeps its own bars across the top and bottom. Adapted: they move to the side, and the list gets the full height.',
       draw: t => compare(t, { app: 'mail', pose: 'closed', mode: 'before' }, { app: 'mail', pose: 'closed', mode: 'after' }) + sourceLine('Layout rules: Apple Human Interface Guidelines, Designing for iPhone Duo') },
@@ -129,7 +132,7 @@ function demoSegments() {
     { dur: 7, cap: 'Open. Not adapted: a phone-sized app in the middle with empty space around it. Adapted: the inbox and the email side by side.',
       draw: t => compare(t, { app: 'mail', pose: 'open', mode: 'before' }, { app: 'mail', pose: 'open', mode: 'after' }, { top: 160, boxH: 680 }) + sourceLine('Older-SDK behaviour: developer.apple.com/iphone-duo/prepare') },
 
-    { dur: 8, cap: 'Folded like a book. The pink band is the folding region. Not adapted: text runs through it. Adapted: each pane stays on its own side.',
+    { dur: 8, cap: 'Folded like a book. The blue band is the folding region. Not adapted: text runs through it. Adapted: each pane stays on its own side.',
       draw: t => { const f = foldWave(t, 1.2, 3.5); return compare(t, { app: 'mail', pose: 'book', mode: 'before', fold: f, showRegions: f > 0.5 }, { app: 'mail', pose: 'book', mode: 'after', fold: f, showRegions: f > 0.5 }, { top: 160, boxH: 680 }) + sourceLine('Folding region: Apple ReservedRegion documentation'); } },
 
     { dur: 8, cap: 'Chat, folded like a laptop. Messages stay above the fold and the composer sits below it, where your thumbs are. This layout is our proposal.',
@@ -140,7 +143,7 @@ function demoSegments() {
         const u = clamp((t - 2.6) / 1.2);
         const f = r3(ease(u));
         const pose = u > 0 ? 'book' : 'open';
-        return fadeG(badge(W / 2, 90, 'After: adapted', GOOD) + device({ app: 'maps', pose, mode: 'after', fold: pose === 'book' ? Math.max(f, 0.01) : 1 }, 160, 150, W - 320, 780), appear(t, 0.1), 20)
+        return fadeG(badge(W / 2, 90, 'Adapted', GOOD) + device({ app: 'maps', pose, mode: 'after', fold: pose === 'book' ? Math.max(f, 0.01) : 1 }, 160, 150, W - 320, 780), appear(t, 0.1), 20)
           + sourceLine('ArrangementView, overlay style: Apple developer documentation');
       } },
 
@@ -148,44 +151,46 @@ function demoSegments() {
       draw: t => { const f = foldWave(t, 1.2, 3.5); return compare(t, { app: 'shop', pose: 'book', mode: 'before', fold: f, showRegions: f > 0.5 }, { app: 'shop', pose: 'book', mode: 'after', fold: f, showRegions: f > 0.5 }, { top: 160, boxH: 680 }) + sourceLine('Even columns: Apple Human Interface Guidelines'); } },
 
     { dur: 8.5, cap: 'duo-lint scans Swift code for the patterns Apple tells developers to fix, like UIScreen.main and orientation checks. It runs on Windows too.',
-      draw: t => terminal(t, L, 'duo-lint · real output on the "before" example') },
+      draw: t => terminal(t, L, 'duo-lint, real output on the "before" example') },
 
     { dur: 6, cap: '',
       draw: t => fadeG(
-        txt(W / 2, 330, 'Creaseless', 84, FG, { anchor: 'middle', weight: 800, ls: -1 }) +
-        txt(W / 2, 430, 'Layout lab  ·  SwiftUI patterns  ·  duo-lint', 38, FG2, { anchor: 'middle' }) +
-        txt(W / 2, 540, 'The SwiftUI patterns are untested until they run in Xcode 27.1’s iPhone Duo simulator.', 28, '#8C8C96', { anchor: 'middle' }) +
-        txt(W / 2, 600, 'Independent concept. Not affiliated with or endorsed by Apple.', 28, '#8C8C96', { anchor: 'middle' }), appear(t, 0.1, 0.8), 20) }
+        txt(W / 2, 330, 'Creaseless', 84, FG, { anchor: 'middle', weight: 600, family: DISPLAY, ls: -1 }) +
+        txt(W / 2, 430, 'Layout lab. SwiftUI patterns. duo-lint.', 38, FG2, { anchor: 'middle' }) +
+        txt(W / 2, 540, 'The SwiftUI patterns are untested until they run in Xcode 27.1’s iPhone Duo simulator.', 28, FG3, { anchor: 'middle' }) +
+        txt(W / 2, 600, 'Independent concept. Not affiliated with or endorsed by Apple.', 28, FG3, { anchor: 'middle' }), appear(t, 0.1, 0.8), 20) }
   ];
 }
 
 // ---------- PITCH ----------
 function bigStat(t) {
   let s = '';
-  s += fadeG(txt(W / 2, 300, 'Apps optimised for iPhone Duo', 40, FG2, { anchor: 'middle' }), appear(t, 0.2));
+  s += fadeG(txt(W / 2, 300, 'Apps optimised for iPhone Duo', 36, FG2, { anchor: 'middle', weight: 500 }), appear(t, 0.2));
   const n = Math.round(400000 * ease(clamp((t - 0.5) / 1.6)));
-  s += fadeG(txt(W / 2, 470, (n >= 400000 ? '400,000+' : n.toLocaleString('en-US')), 170, FG, { anchor: 'middle', weight: 800, ls: -4 }), appear(t, 0.4));
-  s += fadeG(txt(W / 2, 580, 'That’s under 20% of the App Store.', 56, BAD, { anchor: 'middle', weight: 700 }), appear(t, 2.4));
+  s += fadeG(txt(W / 2, 470, (n >= 400000 ? '400,000+' : n.toLocaleString('en-US')), 170, FG, { anchor: 'middle', weight: 600, family: DISPLAY, ls: -4 }), appear(t, 0.4));
+  s += fadeG(txt(W / 2, 580, 'That’s under 20% of the App Store.', 52, ACC, { anchor: 'middle', weight: 600, family: DISPLAY, ls: -0.5 }), appear(t, 2.4));
   s += fadeG(txt(W / 2, 680, 'Apple’s Greg Joswiak, 4 December 2026, reported by Gizmodo', 26, FG2, { anchor: 'middle' }), appear(t, 3));
   return s;
 }
 
 function bullets(t, title, items, o = {}) {
-  let s = fadeG(txt(140, 220, title, 62, FG, { weight: 800, ls: -1 }), appear(t, 0.1), 20);
+  let s = fadeG(txt(160, 300, title, 72, FG, { weight: 600, family: DISPLAY, ls: -1.5 }), appear(t, 0.1), 20);
+  const gap = o.gap || 130;
   items.forEach((it, i) => {
     const op = appear(t, 0.8 + i * (o.step || 0.7));
-    const y = 340 + i * (o.gap || 120);
-    s += fadeG(`<circle cx="156" cy="${y - 14}" r="9" fill="${o.color || ACC}"/>` + txt(190, y, it[0], 42, FG, { weight: 700 }) + (it[1] ? txt(190, y + 46, it[1], 30, FG2) : ''), op, 16);
+    const y = 430 + i * gap;
+    s += fadeG(`<path d="M160 ${y - 52} H${W - 160}" stroke="${LINE}" stroke-width="1.5"/>` +
+      txt(160, y, it[0], 38, FG, { weight: 600, family: DISPLAY, ls: -0.5 }) + (it[1] ? txt(760, y, it[1], 30, FG2) : ''), op, 16);
   });
-  if (o.source) s += fadeG(txt(140, 860, o.source, 24, '#7C7C86'), appear(t, 1.5));
+  if (o.source) s += fadeG(txt(160, 880, o.source, 22, FG3), appear(t, 1.5));
   return s;
 }
 
 function pitchSegments() {
   return [
     { dur: 5, cap: '', draw: t =>
-        fadeG(txt(W / 2, 440, 'The iPhone Duo folds.', 96, FG, { anchor: 'middle', weight: 800, ls: -2 }), appear(t, 0.2, 0.7), 24) +
-        fadeG(txt(W / 2, 570, 'Most apps don’t fold with it yet.', 64, FG2, { anchor: 'middle', weight: 600 }), appear(t, 1.5, 0.7), 24) },
+        fadeG(txt(W / 2, 440, 'The iPhone Duo folds.', 96, FG, { anchor: 'middle', weight: 600, family: DISPLAY, ls: -2 }), appear(t, 0.2, 0.7), 24) +
+        fadeG(txt(W / 2, 570, 'Most apps don’t fold with it yet.', 60, FG2, { anchor: 'middle', weight: 500, family: DISPLAY, ls: -1 }), appear(t, 1.5, 0.7), 24) },
 
     { dur: 6.5, cap: 'Apple says more than 400,000 apps are optimised for iPhone Duo. That is still under a fifth of the App Store.', draw: bigStat },
 
@@ -200,36 +205,36 @@ function pitchSegments() {
         ['NavigationSplitView, TabView', 'Standard containers adapt on their own']], { source: 'Source: Apple developer documentation and Human Interface Guidelines' }) },
 
     { dur: 6, cap: 'So the gap isn’t the platform. It’s adoption: developers need to see what “adapted” looks like, and find what to change in their own code.',
-      draw: t => fadeG(txt(W / 2, 430, 'The gap is adoption.', 96, FG, { anchor: 'middle', weight: 800, ls: -2 }), appear(t, 0.2, 0.7), 24) +
-        fadeG(txt(W / 2, 540, 'Show it. Then make it easy to fix.', 52, ACC, { anchor: 'middle', weight: 600 }), appear(t, 1.4, 0.7), 24) },
+      draw: t => fadeG(txt(W / 2, 430, 'The gap is adoption.', 96, FG, { anchor: 'middle', weight: 600, family: DISPLAY, ls: -2 }), appear(t, 0.2, 0.7), 24) +
+        fadeG(txt(W / 2, 540, 'Show it. Then make it easy to fix.', 52, FG2, { anchor: 'middle', weight: 500, family: DISPLAY, ls: -0.5 }), appear(t, 1.4, 0.7), 24) },
 
     { dur: 9, cap: 'Creaseless is an open-source kit with three parts: a layout lab, a set of SwiftUI patterns, and a linter for the code Apple tells developers to change.',
       draw: t => bullets(t, 'Creaseless', [
         ['Layout lab', 'Before and after for mail, chat, maps and shopping, in five poses'],
         ['SwiftUI patterns', 'Built on Apple’s own APIs (untested until I have a Mac)'],
-        ['duo-lint', 'Flags UIScreen.main, orientation and device checks; runs anywhere']], { color: GOOD, gap: 140 }) },
+        ['duo-lint', 'Flags UIScreen.main, orientation and device checks; runs anywhere']], { gap: 140 }) },
 
     { dur: 8, cap: 'Here is the inbox, open and then folded like a book. The list and the email each keep to their own side of the fold.',
       draw: t => {
         const u = clamp((t - 2.5) / 1.4), f = r3(ease(u)), pose = u > 0 ? 'book' : 'open';
-        return fadeG(badge(W / 2, 90, 'After: adapted', GOOD) + device({ app: 'mail', pose, mode: 'after', fold: pose === 'book' ? Math.max(f, 0.01) : 1 }, 160, 150, W - 320, 780), appear(t, 0.1), 20);
+        return fadeG(badge(W / 2, 90, 'Adapted', GOOD) + device({ app: 'mail', pose, mode: 'after', fold: pose === 'book' ? Math.max(f, 0.01) : 1 }, 160, 150, W - 320, 780), appear(t, 0.1), 20);
       } },
 
     { dur: 8, cap: 'Next: test every pattern in Xcode’s iPhone Duo simulator, grow the library with developers, and enter Apple’s Swift Student Challenge in February.',
       draw: t => bullets(t, 'Next', [
         ['Test on the real simulator', 'Xcode 27.1 and Device Hub, every pose'],
         ['Grow the pattern library', 'More app types, with feedback from developers'],
-        ['Swift Student Challenge 2027', 'Submissions open 8 to 28 February']], { color: ACC, gap: 140 }) },
+        ['Swift Student Challenge 2027', 'Submissions open 8 to 28 February']], { gap: 140 }) },
 
     { dur: 6.5, cap: 'Built by Aadit Chandra, a computer science student at BITS Pilani Dubai. I’d love feedback from anyone building for iPhone Duo.',
       draw: t => fadeG(
-        txt(W / 2, 380, 'Creaseless', 96, FG, { anchor: 'middle', weight: 800, ls: -2 }) +
-        txt(W / 2, 470, 'Aadit Chandra · Computer science, BITS Pilani Dubai', 40, FG2, { anchor: 'middle' }) +
-        txt(W / 2, 560, 'Feedback welcome from anyone building for iPhone Duo.', 34, ACC, { anchor: 'middle', weight: 600 }) +
-        txt(W / 2, 640, 'Independent project. Not affiliated with or endorsed by Apple.', 26, '#7C7C86', { anchor: 'middle' }), appear(t, 0.1, 0.8), 20) },
+        txt(W / 2, 380, 'Creaseless', 96, FG, { anchor: 'middle', weight: 600, family: DISPLAY, ls: -2 }) +
+        txt(W / 2, 470, 'Aadit Chandra, computer science at BITS Pilani Dubai', 40, FG2, { anchor: 'middle' }) +
+        txt(W / 2, 560, 'Feedback welcome from anyone building for iPhone Duo.', 34, ACC, { anchor: 'middle', weight: 500 }) +
+        txt(W / 2, 640, 'Independent project. Not affiliated with or endorsed by Apple.', 26, FG3, { anchor: 'middle' }), appear(t, 0.1, 0.8), 20) },
 
     { dur: 6, cap: '',
-      draw: t => fadeG(txt(140, 180, 'Sources', 54, FG, { weight: 800 }) + [
+      draw: t => fadeG(txt(140, 180, 'Sources', 54, FG, { weight: 600, family: DISPLAY }) + [
         'Gizmodo, 4 Dec 2026: report on iPhone Duo app optimisation (Greg Joswiak’s 400,000+ figure; under 20% of the App Store)',
         'Apple: Three steps to make your app shine on iPhone Duo (developer.apple.com/iphone-duo/prepare)',
         'Apple: Preparing your app for iPhone Duo (developer documentation)',
@@ -248,7 +253,7 @@ function frameSVG(seg, t, isFirst) {
   S.resetIds();
   const body = seg.draw(t);
   const cap = seg.cap ? caption(seg.cap, r3(Math.min(clamp((t - 0.2) / 0.4), fadeOut))) : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${BG}"/><g opacity="${op}">${body}</g>${cap}${watermark()}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><filter id="devshadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.16"/></filter></defs><rect width="${W}" height="${H}" fill="${BG}"/><g opacity="${op}">${body}</g>${cap}${watermark()}</svg>`;
 }
 
 function toSrtTime(sec) {

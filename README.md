@@ -1,76 +1,94 @@
+<div align="center">
+
 # Creaseless
 
-**How iOS apps could adapt to the iPhone Duo's two displays and its fold.**
+**Apps that feel at home on both of iPhone Duo's displays and across its fold.**
 
-An independent concept kit: an interactive layout lab, SwiftUI patterns and a small
-linter. Built on Windows, without a Mac. Not affiliated with or endorsed by Apple.
+A layout lab, SwiftUI patterns and a code checker for developers adapting their apps to iPhone Duo.
 
-![Mail, folded like a book: not adapted vs adapted](docs/images/mail-book.png)
+<br>
 
-## Why
+<img src="docs/images/demo.gif" alt="Creaseless demo: a mail app open and then folded like a book, before and after adapting, followed by a maps app moving its place card beside the map as the device folds." width="100%">
 
-Apple has shipped everything developers need. The iOS 27.1 SDK puts apps edge to edge
-on iPhone Duo and moves toolbars and tab bars to the side, and SwiftUI and UIKit have new
-APIs for the fold: `ArrangementView`, `ReservedRegion`, `toolbarVerticalEdge` and more
-([Preparing your app for iPhone Duo][apple-doc]).
+<br>
 
-Adoption is the gap. Apple's Greg Joswiak said on 4 December 2026 that more than
-400,000 apps are optimised for iPhone Duo, which Gizmodo reported as under 20% of the
-App Store ([Gizmodo][gizmodo]). The rest open as phone-sized apps centred on the big
-screen, and reviewers describe double sidebars and menus that don't move.
+[Watch the demo](videos/demo.mp4) &nbsp;&nbsp;·&nbsp;&nbsp; [Watch the pitch](videos/pitch.mp4) &nbsp;&nbsp;·&nbsp;&nbsp; [Try the layout lab](#layout-lab)
 
-Creaseless tries to close that gap from the developer's side: **show what "adapted"
-looks like, then make it easy to find what to change.**
+<sub>An independent project. Not affiliated with or endorsed by Apple.</sub>
 
-## What's in it
+</div>
 
-| Part | Folder | Status |
+<br>
+
+## The idea
+
+iPhone Duo gives an app two very different spaces: a 5.4‑inch outer display for quick, one‑handed use, and a 7.6‑inch inner display that opens like a book or a laptop. Apple has already shipped what developers need to use them well. The iOS 27.1 SDK puts apps edge to edge and moves toolbars and tab bars to the side, and SwiftUI and UIKit have new APIs that know where the fold and the cameras are.
+
+What's missing is adoption. On 4 December 2026, Apple's Greg Joswiak said more than 400,000 apps are optimised for iPhone Duo, which [Gizmodo][gizmodo] reported as under 20% of the App Store. The rest open as a phone‑sized window in the middle of the big screen, with text running through the fold.
+
+Creaseless closes that gap from the developer's side. It **shows** what an adapted app looks like in every pose, **explains** each choice with a link to Apple's guidance, and **finds** the lines in your own code that hold an app back.
+
+## Who it's for
+
+Creaseless is a pitch to the people who build for Apple's platforms.
+
+- **iOS developers and designers** deciding how their app should behave when the device opens, folds and closes, who want to see it before they write it.
+- **Teams with a large existing codebase**, who need a quick way to find the screen‑size, orientation and device checks that break on a device with two displays.
+- **Apple's developer community**, as a concrete, open example of the iPhone Duo guidelines in practice. It's also the start of a planned entry for Apple's Swift Student Challenge 2027, which takes submissions from 8 to 28 February 2027.
+
+## What's inside
+
+| | | |
 |---|---|---|
-| **Layout lab**: before/after layouts for mail, chat, maps and shopping in five poses, with Apple's reserved regions drawn on | [`mockup/`](mockup/) | Works in any browser, offline |
-| **SwiftUI patterns**: one "before" file and six "after" files built on Apple's iPhone Duo APIs | [`swift/`](swift/) | **Untested**: written without a Mac, never compiled |
-| **duo-lint**: flags the code patterns Apple tells developers to fix | [`tools/duo_lint.py`](tools/duo_lint.py) | Works; 12 tests pass |
-| **Videos**: a demo and a pitch, rendered from the same layout code | [`videos/`](videos/) | 1080p MP4 with captions (`.srt`) |
+| **Layout lab** | Four made‑up apps (mail, chat, maps and a shopping feed) in five poses, side by side before and after adapting, with the fold animated and Apple's reserved regions drawn on. | [`mockup/`](mockup/) |
+| **duo-lint** | A small checker that flags the code patterns Apple asks developers to change, such as `UIScreen.main`, orientation checks and fixed iPhone widths. Runs anywhere Python does. | [`tools/duo_lint.py`](tools/duo_lint.py) |
+| **SwiftUI patterns** | One "before" file and six "after" files built on `NavigationSplitView`, `ArrangementView`, `ReservedRegion` and `toolbarVerticalEdge`. | [`swift/`](swift/) |
+| **Videos** | A 65‑second demo and a 71‑second pitch, captioned, drawn from the same code as the lab. | [`videos/`](videos/) |
 
-The four apps (Postbox, Natter, Wayfind, Stall) and everything in them are made up.
+<br>
+
+<p align="center">
+  <img src="docs/images/mail-book.png" alt="Mail folded like a book. Not adapted, the phone-sized list runs through the fold. Adapted, the inbox and the open email sit on either side of it." width="100%">
+</p>
 
 ## Layout lab
 
-Open `mockup/index.html` in Chrome or Edge. Double-clicking it works; no server needed.
+Download or clone the repository and open `mockup/index.html` in any browser. It runs offline and needs no install.
 
-- **App**: mail, chat, maps, shopping feed
-- **Pose**: closed, open, folded like a book, open in portrait, folded like a laptop
-- **View**: before, after, or both side by side
-- **Show reserved regions**: the outer camera, the inner camera and the folding region, in pink
-- **Play the fold**: animates from flat to folded
+Choose an **app**, a **pose** (closed, open, folded like a book, open in portrait, folded like a laptop) and a **view** (before, after, or both). Turn on **Show reserved regions** to see the outer camera, the inner camera and the folding region, and press **Play the fold** to watch the layout respond.
 
-Keyboard: arrow keys change app and pose, `B` toggles before/after, `R` toggles regions,
-`F` plays the fold. Each layout comes with notes that link to the Apple page it follows,
-or say plainly when it's our own proposal.
+Every layout comes with short notes. Each one links to the Apple page it follows, or says plainly when the layout is our own proposal.
 
-![Shopping grid, folded like a book](docs/images/shop-book.png)
+Keyboard: arrow keys change app and pose, <kbd>B</kbd> switches before and after, <kbd>R</kbd> shows regions, <kbd>F</kbd> plays the fold.
+
+<p align="center">
+  <img src="docs/images/shop-book.png" alt="A shopping grid folded like a book. Adapted, four even columns split cleanly so no product card sits in the fold." width="100%">
+</p>
 
 ## duo-lint
 
-Needs Python 3.8 or newer and nothing else, so it runs on Windows, Linux or a Mac.
+Needs Python 3.8 or later and nothing else.
 
-```
+```sh
 python tools/duo_lint.py path/to/YourApp
 ```
 
-On the included "before" example:
+On the included "before" example, `python tools/duo_lint.py swift/Before` prints:
 
-```
-python tools/duo_lint.py swift/Before
-LegacyInboxView.swift:17:23: error DUO001 UIScreen.main is ambiguous on a device with two displays.
-LegacyInboxView.swift:32:33: warning DUO003 Layout chosen by device idiom. An iPhone app can have regular width...
-LegacyInboxView.swift:37:21: warning DUO006 Fixed width that matches an iPhone screen width.
-LegacyInboxView.swift:50:16: error DUO002 Layout decided from orientation. On the inner display the system does...
-LegacyInboxView.swift:54:16: error DUO001 UIScreen.main is ambiguous on a device with two displays.
-LegacyInboxView.swift:54:30: error DUO004 Check for one exact screen size.
+```text
+swift/Before/LegacyInboxView.swift:17:23: error DUO001 UIScreen.main is ambiguous on a device with two displays.
+swift/Before/LegacyInboxView.swift:32:33: warning DUO003 Layout chosen by device idiom. An iPhone app can have regular width on iPhone Duo.
+swift/Before/LegacyInboxView.swift:37:21: warning DUO006 Fixed width that matches an iPhone screen width.
+swift/Before/LegacyInboxView.swift:50:16: error DUO002 Layout decided from orientation. On the inner display the system doesn't honour your supported orientations.
+swift/Before/LegacyInboxView.swift:54:16: error DUO001 UIScreen.main is ambiguous on a device with two displays.
+swift/Before/LegacyInboxView.swift:54:30: error DUO004 Check for one exact screen size.
 4 errors, 2 warnings, 0 notes
 ```
 
-| Rule | Flags |
+<details>
+<summary>All rules</summary>
+
+| Rule | What it flags |
 |---|---|
 | DUO001 | `UIScreen.main` |
 | DUO002 | Layout decided from device or interface orientation |
@@ -78,74 +96,58 @@ LegacyInboxView.swift:54:30: error DUO004 Check for one exact screen size.
 | DUO004 | Comparing bounds to one exact screen size |
 | DUO005 | Windows created with `UIWindow(frame:)` |
 | DUO006 | Fixed frame widths that match an iPhone screen |
-| DUO007 | Hand-made `UIToolbar`, `UITabBar` or `UINavigationBar` |
+| DUO007 | Hand‑made `UIToolbar`, `UITabBar` or `UINavigationBar` |
 | DUO008 | Media set to fill, which can crop on the wider display |
-| DUO009 | A stored `UIScreen` (the app can move between displays) |
+| DUO009 | A stored `UIScreen`, when the app can move between displays |
 | DUO010 | Treating regular width as "this is an iPad" |
-| DUO011 | `UIRequiresFullScreen` in Info.plist (the app still resizes) |
+| DUO011 | `UIRequiresFullScreen` in Info.plist, since the app still resizes |
 
-Options: `--json` for machine output, `--fail-on error|warning|never` for CI, and
-`// duo-lint: ignore` at the end of a line to silence it. The rules are text patterns,
-not a Swift parser, so treat a finding as "look here", not as proof.
+</details>
 
-Run the tests with `python -m unittest discover -s tests`.
+Use `--json` for machine‑readable output, `--fail-on error|warning|never` in CI, and `// duo-lint: ignore` at the end of a line to silence it. The rules match text patterns rather than parsing Swift, so a finding means "look here", not "this is wrong". Run the tests with `python -m unittest discover -s tests`.
 
 ## SwiftUI patterns
 
-See [`swift/README.md`](swift/README.md). Every API name comes from Apple's iOS 27.1 SDK
-documentation, but none of this code has been compiled. Expect small fixes once it's
-opened in Xcode 27.1 and run in the iPhone Duo simulator.
+The [`swift/`](swift/) folder pairs one deliberately dated screen with six patterns that follow Apple's iPhone Duo guidance: a mail split view, a map with a place card that moves beside it when folded, a chat composer that drops below the fold in laptop pose, a product grid that splits evenly around the fold, and a floating button that follows the toolbar to the side.
 
-## Videos
+Every API name comes from Apple's iOS 27.1 SDK documentation. **This code hasn't been compiled yet**, because it was written on Windows without a Mac. Testing it in Xcode 27.1's iPhone Duo simulator is the next step.
 
-- `videos/demo.mp4` (65 s): the layout lab walking through all four apps, then duo-lint on the example.
-- `videos/pitch.mp4` (71 s): the problem, the numbers with sources, and what Creaseless does.
+## How it's made
 
-Both have burned-in captions and a matching `.srt`. To render them again you need
-Node 18+, ffmpeg on your PATH, and `npm install`:
+The lab and both videos are drawn by the same file, [`mockup/scene.js`](mockup/scene.js), so the videos always match what the lab shows. The videos are rendered without a browser: each frame is an SVG rasterised with resvg, then encoded with ffmpeg.
 
-```
+```sh
 npm install
-npm run preview   # stills only, in videos/preview
-npm run videos    # both MP4s
+npm run videos     # writes videos/demo.mp4 and videos/pitch.mp4, with captions
 ```
 
-The renderer draws every frame with the same `mockup/scene.js` the browser uses, so
-the videos never drift from the lab.
+Apple publishes the displays' pixel sizes (inner 1878 × 2670 at 430 ppi, outer 1398 × 2034 at 460 ppi) but not their point sizes or the width of the side controls and folding region. The lab assumes 3× scale, a 64‑point side bar and a 44‑point folding band. Where Apple doesn't say how a layout should look, the lab labels it as our proposal.
 
-## What's approximate
+## What's next
 
-- **Point sizes.** Apple publishes the pixel resolutions (inner 1878×2670 at 430 ppi,
-  outer 1398×2034 at 460 ppi) but not the point sizes or the width of the side bar or
-  folding region. The lab assumes 3× scale, a 64 pt side bar and a 44 pt folding band.
-- **The fold.** The 3D effect is a drawing, not a simulation of the hinge.
-- **Our proposals.** Where Apple doesn't say how a layout should look (for example the
-  chat composer below the fold in laptop pose), the lab labels it as our proposal.
+1. Build and run every pattern in Xcode 27.1's iPhone Duo simulator, in every pose, and replace drawn layouts with real recordings.
+2. Grow the pattern library with media, documents and settings screens, shaped by feedback from developers.
+3. Bring the best of it to an App Playground for the Swift Student Challenge 2027.
 
-## Roadmap
-
-1. Build and run every SwiftUI pattern in Xcode 27.1's iPhone Duo simulator, every pose.
-2. Replace drawn layouts with real simulator recordings.
-3. Grow the pattern library (media players, documents, settings) with feedback from developers.
-4. Turn the best of it into an App Playground for Apple's Swift Student Challenge 2027
-   (submissions open 8 to 28 February 2027).
+Feedback and pull requests are welcome, especially from anyone already shipping an app for iPhone Duo.
 
 ## Sources
 
-All read on 15 December 2026.
+Read on 15 December 2026.
 
 - Apple: [iPhone Duo technical specifications][apple-specs]
-- Apple: [Human Interface Guidelines: Designing for iPhone Duo][apple-hig]
+- Apple: [Human Interface Guidelines, Designing for iPhone Duo][apple-hig]
 - Apple: [Preparing your app for iPhone Duo][apple-doc]
 - Apple: [Three steps to make your app shine on iPhone Duo][apple-prepare]
-- Apple: [ArrangementView][apple-arrangement] and [ReservedRegion][apple-region] (SwiftUI)
+- Apple: [ArrangementView][apple-arrangement] and [ReservedRegion][apple-region]
 - Apple: [Swift Student Challenge][apple-ssc]
 - Gizmodo, 4 December 2026: [report on iPhone Duo app optimisation][gizmodo]
 
-## Licence
+## About
 
-MIT. See [LICENSE](LICENSE). iPhone and iPhone Duo are trademarks of Apple Inc. This is
-an independent project, not affiliated with or endorsed by Apple.
+Made by Aadit Chandra, a computer science student at BITS Pilani Dubai.
+
+MIT licensed. See [LICENSE](LICENSE). iPhone and iPhone Duo are trademarks of Apple Inc. Creaseless is an independent project and is not affiliated with, sponsored by or endorsed by Apple.
 
 [apple-specs]: https://support.apple.com/en-us/148588
 [apple-hig]: https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo

@@ -26,14 +26,14 @@
   const INNER_P = { w: 1878, h: 2670 };   // open, rotated to portrait (hinge is horizontal)
   const RAIL = 64 * PT;             // width of the vertical control rail (approximation)
   const FOLD = 44 * PT;             // width of the folding region when partially folded (approximation)
-  const FONT = "Inter, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  const FONT = "-apple-system, 'SF Pro Text', Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
   const C = {
     bg: '#FFFFFF', bg2: '#F2F2F7', sep: '#E3E3E8', text: '#111114', text2: '#6B6B73', text3: '#A1A1AA',
     glass: 'rgba(255,255,255,0.92)', glassStroke: 'rgba(0,0,0,0.08)', black: '#000000',
-    region: '#E0218A', warn: '#E5484D', ok: '#12A150'
+    region: '#0A84FF', warn: '#FF3B30', ok: '#34C759'
   };
-  const ACCENT = { mail: '#2F6BFF', chat: '#16A34A', maps: '#0EA5A4', shop: '#EA580C' };
+  const ACCENT = { mail: '#007AFF', chat: '#34C759', maps: '#30B0C7', shop: '#FF9500' };
 
   // ---------- tiny SVG helpers ----------
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -125,13 +125,13 @@
     'Thanks, Maya'
   ];
   const CHATS = [
-    { name: 'Priya Nair', last: 'Perfect, see you at 6!', time: '9:40', color: '#F59E0B', unread: 2 },
-    { name: 'Study group', last: 'Omar: who has the past papers?', time: '9:12', color: '#6366F1' },
-    { name: 'Hackathon crew', last: 'Leo: registration closes Friday', time: '8:55', color: '#EC4899' },
-    { name: 'Family', last: 'Mum: dinner at 8?', time: 'Yesterday', color: '#10B981' },
-    { name: 'Omar Haddad', last: 'Sent the slides', time: 'Yesterday', color: '#3B82F6' },
-    { name: 'Sara Ali', last: 'Thanks for the notes!', time: 'Mon', color: '#8B5CF6' },
-    { name: 'Leo Martin', last: 'Photo', time: 'Sun', color: '#EF4444' }
+    { name: 'Priya Nair', last: 'Perfect, see you at 6!', time: '9:40', color: '#FF9500', unread: 2 },
+    { name: 'Study group', last: 'Omar: who has the past papers?', time: '9:12', color: '#5856D6' },
+    { name: 'Hackathon crew', last: 'Leo: registration closes Friday', time: '8:55', color: '#FF2D55' },
+    { name: 'Family', last: 'Mum: dinner at 8?', time: 'Yesterday', color: '#34C759' },
+    { name: 'Omar Haddad', last: 'Sent the slides', time: 'Yesterday', color: '#007AFF' },
+    { name: 'Sara Ali', last: 'Thanks for the notes!', time: 'Mon', color: '#AF52DE' },
+    { name: 'Leo Martin', last: 'Photo', time: 'Sun', color: '#FF3B30' }
   ];
   const THREAD = [
     { me: false, t: 'Are you in for the hackathon in January?' },
@@ -195,7 +195,7 @@
     let cy = y + (o.top || 20 * PT);
     s += text(x + pad, cy + 30 * PT, MAIL[0].subj, 24 * PT, C.text, { weight: 700, maxW: tw });
     cy += 52 * PT;
-    s += avatar(x + pad + 20 * PT, cy + 20 * PT, 20 * PT, '#F59E0B', 'M');
+    s += avatar(x + pad + 20 * PT, cy + 20 * PT, 20 * PT, '#FF9500', 'M');
     s += text(x + pad + 50 * PT, cy + 15 * PT, 'Maya Chen', 16 * PT, C.text, { weight: 600 });
     s += text(x + pad + 50 * PT, cy + 35 * PT, 'To: Design team · 9:41', 13.5 * PT, C.text2, { maxW: tw - 60 * PT });
     cy += 66 * PT;
@@ -234,7 +234,7 @@
     const composerH = o.composer === false ? 0 : 64 * PT;
     let cy = y + 16 * PT;
     if (o.header !== false) {
-      s += avatar(x + w / 2, cy + 22 * PT, 22 * PT, '#F59E0B', 'P');
+      s += avatar(x + w / 2, cy + 22 * PT, 22 * PT, '#FF9500', 'P');
       s += text(x + w / 2, cy + 64 * PT, 'Priya Nair', 14 * PT, C.text, { anchor: 'middle', weight: 600 });
       cy += 84 * PT;
     }
@@ -315,7 +315,7 @@
     const rx1 = X(0.235), ry1 = Y(0.655), rx2 = X(0.475), ry2 = Y(0.255);
     m += tag('path', { d: `M${rx1} ${ry1} L ${rx1} ${Y(0.385)} L ${rx2} ${Y(0.385)} L ${rx2} ${ry2}`, fill: 'none', stroke: ACCENT.maps, 'stroke-width': 14 * PT, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     m += circle(rx1, ry1, 12 * PT, '#fff', { stroke: ACCENT.maps, 'stroke-width': 6 * PT });
-    m += circle(rx2, ry2 - 18 * PT, 24 * PT, '#E5484D') + circle(rx2, ry2 - 18 * PT, 9 * PT, '#fff');
+    m += circle(rx2, ry2 - 18 * PT, 24 * PT, '#FF3B30') + circle(rx2, ry2 - 18 * PT, 9 * PT, '#fff');
     s += g(m, { 'clip-path': `url(#${id})` });
     return s;
   }

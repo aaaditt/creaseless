@@ -8,7 +8,7 @@ Open. Not adapted: a phone-sized app in the middle with empty space around it. A
 
 3
 00:00:18,700 --> 00:00:26,400
-Folded like a book. The pink band is the folding region. Not adapted: text runs through it. Adapted: each pane stays on its own side.
+Folded like a book. The blue band is the folding region. Not adapted: text runs through it. Adapted: each pane stays on its own side.
 
 4
 00:00:26,700 --> 00:00:34,400
