@@ -1,0 +1,5 @@
+node_modules/
+videos/preview/
+videos/frames/
+__pycache__/
+.DS_Store

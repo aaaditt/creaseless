@@ -1,0 +1,32 @@
+1
+00:00:05,200 --> 00:00:11,400
+Apple says more than 400,000 apps are optimised for iPhone Duo. That is still under a fifth of the App Store.
+
+2
+00:00:11,700 --> 00:00:19,400
+The rest show up as phone-sized apps in the middle of the big screen, with content running through the fold. Reports also mention double sidebars and menus that stay put.
+
+3
+00:00:19,700 --> 00:00:27,400
+Apple has already shipped the fix. The iOS 27.1 SDK moves bars to the side, and new APIs handle the fold.
+
+4
+00:00:27,700 --> 00:00:33,400
+So the gap isn’t the platform. It’s adoption: developers need to see what “adapted” looks like, and find what to change in their own code.
+
+5
+00:00:33,700 --> 00:00:42,400
+Creaseless is an open-source kit with three parts: a layout lab, a set of SwiftUI patterns, and a linter for the code Apple tells developers to change.
+
+6
+00:00:42,700 --> 00:00:50,400
+Here is the inbox, open and then folded like a book. The list and the email each keep to their own side of the fold.
+
+7
+00:00:50,700 --> 00:00:58,400
+Next: test every pattern in Xcode’s iPhone Duo simulator, grow the library with developers, and enter Apple’s Swift Student Challenge in February.
+
+8
+00:00:58,700 --> 00:01:04,900
+Built by Aadit Chandra, a computer science student at BITS Pilani Dubai. I’d love feedback from anyone building for iPhone Duo.
+

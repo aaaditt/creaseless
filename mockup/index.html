@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creaseless layout lab</title>
+<style>
+  :root {
+    --bg: #F5F5F7; --panel: #FFFFFF; --text: #111114; --text2: #5F5F66; --line: #E2E2E7;
+    --accent: #2F6BFF; --good: #12A150; --bad: #E5484D; --region: #E0218A;
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0E0E11; --panel: #17171B; --text: #F2F2F5; --text2: #A0A0AA; --line: #2A2A31; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header { padding: 20px 28px 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--text2); font-size: 14px; }
+  .wrap { display: grid; grid-template-columns: 260px 1fr 320px; gap: 18px; padding: 12px 28px 28px; }
+  @media (max-width: 1100px) { .wrap { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); margin: 0 0 10px; }
+  .group { margin-bottom: 18px; }
+  .seg { display: flex; flex-direction: column; gap: 6px; }
+  .seg button, .row button {
+    font: inherit; font-size: 14px; text-align: left; padding: 9px 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--text);
+  }
+  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg button:focus-visible, .row button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row button { flex: 1; text-align: center; }
+  .row button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  label.check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 8px; }
+  .stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .canvas { display: grid; gap: 12px; grid-template-columns: 1fr; align-items: start; }
+  .canvas.compare { grid-template-columns: 1fr 1fr; }
+  .shot { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; position: relative; }
+  .shot svg { width: 100%; height: auto; display: block; max-height: 74vh; }
+  .badge { position: absolute; top: 12px; left: 14px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: #fff; z-index: 1; }
+  .badge.before { background: var(--bad); } .badge.after { background: var(--good); }
+  .caption { color: var(--text2); font-size: 13px; }
+  ul.notes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  ul.notes li { font-size: 14px; line-height: 1.45; padding-left: 14px; position: relative; }
+  ul.notes li::before { content: ""; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  ul.notes li.before::before { background: var(--bad); } ul.notes li.after::before { background: var(--good); }
+  ul.notes a, .src a { color: var(--accent); font-size: 12px; text-decoration: none; }
+  ul.notes .tag { display: block; color: var(--text2); font-size: 12px; }
+  table.specs { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.specs td { padding: 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.specs td:first-child { color: var(--text2); width: 42%; }
+  .disclaimer { font-size: 12px; color: var(--text2); line-height: 1.5; margin-top: 12px; }
+  kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Creaseless layout lab</h1>
+  <p>How apps could adapt to the iPhone Duo's two displays and its fold. Pick an app, a pose and a view.</p>
+</header>
+
+<div class="wrap">
+  <aside class="panel" aria-label="Controls">
+    <div class="group">
+      <h2>App</h2>
+      <div class="seg" id="apps"></div>
+    </div>
+    <div class="group">
+      <h2>Pose</h2>
+      <div class="seg" id="poses"></div>
+    </div>
+    <div class="group">
+      <h2>View</h2>
+      <div class="row" id="modes">
+        <button data-mode="before">Before</button>
+        <button data-mode="after">After</button>
+        <button data-mode="compare">Both</button>
+      </div>
+      <label class="check"><input type="checkbox" id="regions"> Show reserved regions</label>
+      <div class="row" style="margin-top:10px"><button id="animate">Play the fold</button></div>
+    </div>
+    <p class="caption">Keys: <kbd>↑</kbd><kbd>↓</kbd> app, <kbd>←</kbd><kbd>→</kbd> pose, <kbd>B</kbd> before/after, <kbd>R</kbd> regions, <kbd>F</kbd> fold.</p>
+  </aside>
+
+  <main class="stage">
+    <div class="canvas" id="canvas"></div>
+    <div class="caption" id="caption"></div>
+  </main>
+
+  <aside class="panel" aria-label="Notes">
+    <h2>What's happening</h2>
+    <ul class="notes" id="notes"></ul>
+    <h2 style="margin-top:20px">The hardware, from Apple</h2>
+    <table class="specs">
+      <tr><td>Inner display</td><td>7.6 in, 1878 × 2670 px, 430 ppi</td></tr>
+      <tr><td>Outer display</td><td>5.4 in, 1398 × 2034 px, 460 ppi</td></tr>
+      <tr><td>Open</td><td>164.6 × 117.8 mm</td></tr>
+      <tr><td>Closed</td><td>84.1 × 117.8 mm</td></tr>
+      <tr><td>Size classes</td><td>Outer: compact width. Inner: regular width and height.</td></tr>
+    </table>
+    <p class="src"><a href="https://support.apple.com/en-us/148588" target="_blank" rel="noopener">Apple tech specs</a> · <a href="https://developer.apple.com/videos/play/tech-talks/111461/" target="_blank" rel="noopener">Apple tech talk 111461</a></p>
+    <p class="disclaimer">Independent concept work, not affiliated with or endorsed by Apple. The device is drawn from Apple's published pixel sizes; the width of the side controls and of the folding region are our approximations, because Apple doesn't publish them. The four apps are made-up examples. "After" layouts follow Apple's guidelines where they say so, and are marked as our proposal where they don't.</p>
+  </aside>
+</div>
+
+<script src="scene.js"></script>
+<script>
+(function () {
+  const S = window.DuoScene;
+  const APP_ORDER = ['mail', 'chat', 'maps', 'shop'];
+  const POSE_ORDER = ['closed', 'open', 'book', 'portrait', 'laptop'];
+  const state = { app: 'mail', pose: 'closed', mode: 'compare', regions: false, fold: 1 };
+
+  const $ = id => document.getElementById(id);
+  function makeSeg(el, items, key, label) {
+    items.forEach(k => {
+      const b = document.createElement('button');
+      b.textContent = label(k); b.dataset.k = k;
+      b.addEventListener('click', () => { state[key] = k; state.fold = 1; render(); });
+      el.appendChild(b);
+    });
+  }
+  makeSeg($('apps'), APP_ORDER, 'app', k => S.APPS[k].name + ' (' + S.APPS[k].kind.toLowerCase() + ')');
+  makeSeg($('poses'), POSE_ORDER, 'pose', k => S.POSES[k].label);
+  $('modes').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; render(); }));
+  $('regions').addEventListener('change', e => { state.regions = e.target.checked; render(); });
+  $('animate').addEventListener('click', playFold);
+
+  function shot(mode) {
+    const r = S.renderScene({ app: state.app, pose: state.pose, mode, fold: state.fold, showRegions: state.regions, width: 900, idSuffix: mode });
+    return { html: `<div class="shot"><span class="badge ${mode}">${mode === 'before' ? 'Before: not adapted' : 'After: adapted'}</span>${r.svg}</div>`, notes: r.notes };
+  }
+
+  function render() {
+    document.querySelectorAll('#apps button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state.app));
+    document.querySelectorAll('#poses button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state.pose));
+    document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === state.mode));
+    $('regions').checked = state.regions;
+    const canvas = $('canvas');
+    const modes = state.mode === 'compare' ? ['before', 'after'] : [state.mode];
+    // side by side only when the device is tall enough to share the row
+    const landscape = state.pose === 'open' || state.pose === 'book';
+    canvas.className = 'canvas' + (state.mode === 'compare' && !landscape ? ' compare' : '');
+    const shots = modes.map(shot);
+    canvas.innerHTML = shots.map(s => s.html).join('');
+    const notes = $('notes'); notes.innerHTML = '';
+    shots.forEach((s, i) => s.notes.forEach(n => {
+      const li = document.createElement('li'); li.className = modes[i];
+      const src = S.SOURCES[n.src];
+      li.textContent = n.t;
+      const tag = document.createElement('span'); tag.className = 'tag';
+      if (src && src.url) { const a = document.createElement('a'); a.href = src.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = src.label; tag.appendChild(a); }
+      else if (src) tag.textContent = src.label;
+      li.appendChild(tag); notes.appendChild(li);
+    }));
+    const A = S.APPS[state.app], P = S.POSES[state.pose];
+    $('caption').textContent = `${A.name}, a made-up ${A.kind.toLowerCase()} app · ${P.label}`;
+  }
+
+  let anim = null;
+  function playFold() {
+    if (!S.POSES[state.pose].fold || !S.POSES[state.pose].fold.active) state.pose = state.pose === 'portrait' ? 'laptop' : 'book';
+    cancelAnimationFrame(anim);
+    const t0 = performance.now(), dur = 1600;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      state.fold = t < 0.5 ? 1 - t * 2 : (t - 0.5) * 2;   // unfold to flat, then fold again
+      render();
+      if (t < 1) anim = requestAnimationFrame(step); else { state.fold = 1; render(); }
+    };
+    anim = requestAnimationFrame(step);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    const cyc = (arr, v, d) => arr[(arr.indexOf(v) + d + arr.length) % arr.length];
+    if (e.key === 'ArrowDown') state.app = cyc(APP_ORDER, state.app, 1);
+    else if (e.key === 'ArrowUp') state.app = cyc(APP_ORDER, state.app, -1);
+    else if (e.key === 'ArrowRight') state.pose = cyc(POSE_ORDER, state.pose, 1);
+    else if (e.key === 'ArrowLeft') state.pose = cyc(POSE_ORDER, state.pose, -1);
+    else if (e.key.toLowerCase() === 'b') state.mode = state.mode === 'after' ? 'before' : 'after';
+    else if (e.key.toLowerCase() === 'r') state.regions = !state.regions;
+    else if (e.key.toLowerCase() === 'f') { playFold(); return; }
+    else return;
+    e.preventDefault(); state.fold = 1; render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

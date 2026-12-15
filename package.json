@@ -1,0 +1,16 @@
+{
+  "name": "creaseless",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Concept kit showing how iOS apps can adapt to the iPhone Duo's two displays and its fold.",
+  "license": "MIT",
+  "scripts": {
+    "videos": "node tools/render-videos.js all",
+    "preview": "node tools/render-videos.js all --preview",
+    "lint-example": "python tools/duo_lint.py swift/Before --fail-on never",
+    "test": "python -m unittest discover -s tests"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

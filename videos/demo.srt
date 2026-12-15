@@ -1,0 +1,28 @@
+1
+00:00:04,700 --> 00:00:11,400
+Closed. Not adapted: the app keeps its own bars across the top and bottom. Adapted: they move to the side, and the list gets the full height.
+
+2
+00:00:11,700 --> 00:00:18,400
+Open. Not adapted: a phone-sized app in the middle with empty space around it. Adapted: the inbox and the email side by side.
+
+3
+00:00:18,700 --> 00:00:26,400
+Folded like a book. The pink band is the folding region. Not adapted: text runs through it. Adapted: each pane stays on its own side.
+
+4
+00:00:26,700 --> 00:00:34,400
+Chat, folded like a laptop. Messages stay above the fold and the composer sits below it, where your thumbs are. This layout is our proposal.
+
+5
+00:00:34,700 --> 00:00:42,400
+Maps. Flat, the place card floats over the map. Folded, the map takes one half and the card the other. That is Apple’s overlay arrangement.
+
+6
+00:00:42,700 --> 00:00:49,900
+Shopping grid. Four columns, an even number, so the grid divides cleanly and no product card sits in the fold.
+
+7
+00:00:50,200 --> 00:00:58,400
+duo-lint scans Swift code for the patterns Apple tells developers to fix, like UIScreen.main and orientation checks. It runs on Windows too.
+
